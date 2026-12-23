@@ -1,0 +1,23 @@
+# 供仓库根目录作为构建上下文的镜像（frontend）使用
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+
+**/node_modules
+**/dist
+**/__pycache__
+**/*.py[cod]
+backend/.venv
+backend/.pytest_cache
+backend/.ruff_cache
+
+deploy/.env
+backend/.env
+.env
+data
+uploads
+prototype
+requirements
+database

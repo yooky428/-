@@ -1,0 +1,161 @@
+:root {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #f9fafb;
+  --surface-3: #fbfcfe;
+  --border: #eaecf0;
+  --border-strong: #d0d5dd;
+  --text: #141826;
+  --text-2: #344054;
+  --muted: #667085;
+  --muted-2: #98a2b3;
+  --primary: #4f46e5;
+  --primary-2: #6366f1;
+  --primary-3: #4338ca;
+  --primary-soft: #eef2ff;
+  --success: #067647;
+  --success-soft: #ecfdf3;
+  --warning: #b54708;
+  --warning-soft: #fffaeb;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --info: #175cd3;
+  --info-soft: #eff8ff;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.03), 0 4px 14px rgba(16, 24, 40, 0.035);
+  --shadow-pop: 0 20px 50px rgba(16, 24, 40, 0.18);
+  --radius: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+  --hero-1: #1e1b4b;
+  --hero-2: #312e81;
+  --hero-3: #4338ca;
+  --hero-glow: rgba(129, 140, 248, 0.5);
+  --accent-ink: #4338ca;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1020;
+  --surface: #111827;
+  --surface-2: #162033;
+  --surface-3: #0f172a;
+  --border: #26314a;
+  --border-strong: #3a4760;
+  --text: #e6e9f0;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --muted-2: #8a98ad;
+  --primary-soft: rgba(99, 102, 241, 0.18);
+  --success: #6ce9a6;
+  --success-soft: rgba(6, 118, 71, 0.24);
+  --warning: #fec84b;
+  --warning-soft: rgba(181, 71, 8, 0.24);
+  --danger: #fda29b;
+  --danger-soft: rgba(180, 35, 24, 0.24);
+  --info: #84caff;
+  --info-soft: rgba(23, 92, 211, 0.24);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.22);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --accent-ink: #c7d2fe;
+}
+
+:root[data-bg='mist'] {
+  --bg: #eceff4;
+  --border: #e1e5ec;
+  --border-strong: #cfd6e0;
+}
+
+:root[data-bg='sky'] {
+  --bg: #edf3ff;
+  --border: #dfe7f5;
+  --border-strong: #cbd8ee;
+}
+
+:root[data-bg='warm'] {
+  --bg: #f7f2ea;
+  --border: #ece3d7;
+  --border-strong: #ddcfbd;
+}
+
+:root[data-theme='dark'][data-bg='mist'] {
+  --bg: #0f1218;
+  --surface: #161a21;
+  --surface-2: #1d222b;
+  --surface-3: #12161c;
+  --border: #2a303b;
+  --border-strong: #3b4350;
+}
+
+:root[data-theme='dark'][data-bg='sky'] {
+  --bg: #0a1730;
+  --surface: #0f1c33;
+  --surface-2: #152542;
+  --surface-3: #0c182b;
+  --border: #22375a;
+  --border-strong: #324b74;
+}
+
+:root[data-theme='dark'][data-bg='warm'] {
+  --bg: #1a1410;
+  --surface: #201a14;
+  --surface-2: #2a221a;
+  --surface-3: #19140f;
+  --border: #3a2e22;
+  --border-strong: #4d3d2c;
+}
+
+:root[data-accent='blue'] {
+  --primary: #2563eb;
+  --primary-2: #3b82f6;
+  --primary-3: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --accent-ink: #1d4ed8;
+  --hero-1: #0b1f3f;
+  --hero-2: #123a6b;
+  --hero-3: #1d4ed8;
+  --hero-glow: rgba(96, 165, 250, 0.45);
+}
+
+:root[data-accent='teal'] {
+  --primary: #0f766e;
+  --primary-2: #14b8a6;
+  --primary-3: #115e59;
+  --primary-soft: #f0fdfa;
+  --accent-ink: #115e59;
+  --hero-1: #0b2529;
+  --hero-2: #134e4a;
+  --hero-3: #0f766e;
+  --hero-glow: rgba(45, 212, 191, 0.35);
+}
+
+:root[data-accent='violet'] {
+  --primary: #7c3aed;
+  --primary-2: #8b5cf6;
+  --primary-3: #6d28d9;
+  --primary-soft: #f5f3ff;
+  --accent-ink: #6d28d9;
+  --hero-1: #21123c;
+  --hero-2: #3b1d6e;
+  --hero-3: #7c3aed;
+  --hero-glow: rgba(167, 139, 250, 0.5);
+}
+
+:root[data-theme='dark'][data-accent='blue'] {
+  --accent-ink: #93c5fd;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+}
+
+:root[data-theme='dark'][data-accent='teal'] {
+  --accent-ink: #5eead4;
+  --primary-soft: rgba(20, 184, 166, 0.14);
+}
+
+:root[data-theme='dark'][data-accent='violet'] {
+  --accent-ink: #c4b5fd;
+  --primary-soft: rgba(139, 92, 246, 0.16);
+}
