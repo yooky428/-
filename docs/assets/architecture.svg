@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="940" viewBox="0 0 1440 940" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Source Han Sans SC, Arial, sans-serif">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+  </marker>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#eef2ff"/>
+  </linearGradient>
+</defs>
+<rect width="1440" height="940" rx="24" fill="url(#bg)"/>
+<text x="48" y="56" font-size="28" font-weight="800" fill="#0f172a">知航 · 企业知识库工单助手 — 系统架构</text>
+<text x="48" y="84" font-size="14" fill="#64748b">Vue 3 + TypeScript + FastAPI + MySQL 8 + Redis 7 + Qdrant 1.12 + Celery 5 · Docker Compose + Nginx</text>
+
+<text x="48" y="118" font-size="12" font-weight="700" fill="#94a3b8">访问层</text>
+<rect x="48" y="130" width="260" height="70" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="48" y="130" width="6" height="70" rx="3" fill="#2563eb"/>
+<text x="68" y="156" font-size="15" font-weight="700" fill="#0f172a">浏览器 / 移动端</text>
+<text x="68" y="178" font-size="12" fill="#475569">Vue 3 SPA · Pinia · Vue Router</text>
+<text x="68" y="196" font-size="12" fill="#475569">Fetch SSE 流式问答 · 响应式布局</text>
+<rect x="360" y="130" width="280" height="70" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="360" y="130" width="6" height="70" rx="3" fill="#0f766e"/>
+<text x="380" y="156" font-size="15" font-weight="700" fill="#0f172a">Nginx 1.27</text>
+<text x="380" y="178" font-size="12" fill="#475569">静态 SPA · /api 反向代理</text>
+<text x="380" y="196" font-size="12" fill="#475569">SSE 关闭缓冲 · 上传 52 MiB</text>
+<rect x="692" y="130" width="300" height="70" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="692" y="130" width="6" height="70" rx="3" fill="#7c3aed"/>
+<text x="712" y="156" font-size="15" font-weight="700" fill="#0f172a">FastAPI 入口层</text>
+<text x="712" y="178" font-size="12" fill="#475569">统一响应 / 错误码 / 分页</text>
+<text x="712" y="196" font-size="12" fill="#475569">JWT 鉴权 · Request-ID · structlog</text>
+<rect x="1044" y="130" width="348" height="70" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="1044" y="130" width="6" height="70" rx="3" fill="#d97706"/>
+<text x="1064" y="156" font-size="15" font-weight="700" fill="#0f172a">外部模型网关（可选）</text>
+<text x="1064" y="178" font-size="12" fill="#475569">OpenAI-compatible /chat/completions</text>
+<text x="1064" y="196" font-size="12" fill="#475569">未配置时回退引用抽取式回答</text>
+<line x1="308" y1="165" x2="358" y2="165" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="301.0" y="154.0" width="64" height="18" rx="9" fill="#f8fafc"/>
+<text x="333.0" y="167.0" text-anchor="middle" font-size="11" fill="#64748b">HTTP/SSE</text>
+<line x1="640" y1="165" x2="690" y2="165" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="633.0" y="154.0" width="64" height="18" rx="9" fill="#f8fafc"/>
+<text x="665.0" y="167.0" text-anchor="middle" font-size="11" fill="#64748b">/api/v1</text>
+<line x1="992" y1="165" x2="1042" y2="165" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<rect x="985.0" y="154.0" width="64" height="18" rx="9" fill="#f8fafc"/>
+<text x="1017.0" y="167.0" text-anchor="middle" font-size="11" fill="#64748b">流式 token</text>
+<text x="48" y="232" font-size="12" font-weight="700" fill="#94a3b8">应用层</text>
+<rect x="48" y="244" width="1344" height="166" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="68" y="272" font-size="15" font-weight="700" fill="#0f172a">FastAPI 业务模块（app/modules）</text>
+<rect x="68" y="286" width="172" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="68" y="286" width="6" height="104" rx="3" fill="#2563eb"/>
+<text x="88" y="312" font-size="13" font-weight="700" fill="#0f172a">认证与账号</text>
+<text x="88" y="334" font-size="11" fill="#475569">邮箱/手机号 + 验证码</text>
+<text x="88" y="352" font-size="11" fill="#475569">JWT / refresh Cookie</text>
+<rect x="250" y="286" width="172" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="250" y="286" width="6" height="104" rx="3" fill="#0d9488"/>
+<text x="270" y="312" font-size="13" font-weight="700" fill="#0f172a">知识库与成员</text>
+<text x="270" y="334" font-size="11" fill="#475569">RBAC + KB 成员</text>
+<text x="270" y="352" font-size="11" fill="#475569">回收站 / 权限隔离</text>
+<rect x="432" y="286" width="172" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="432" y="286" width="6" height="104" rx="3" fill="#7c3aed"/>
+<text x="452" y="312" font-size="13" font-weight="700" fill="#0f172a">文档与流水线</text>
+<text x="452" y="334" font-size="11" fill="#475569">上传 / 替换 / 重试</text>
+<text x="452" y="352" font-size="11" fill="#475569">异步任务状态</text>
+<rect x="614" y="286" width="172" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="614" y="286" width="6" height="104" rx="3" fill="#d97706"/>
+<text x="634" y="312" font-size="13" font-weight="700" fill="#0f172a">问答与会话</text>
+<text x="634" y="334" font-size="11" fill="#475569">SSE / 停止 / 重新生成</text>
+<text x="634" y="352" font-size="11" fill="#475569">澄清 / 引用快照</text>
+<rect x="796" y="286" width="172" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="796" y="286" width="6" height="104" rx="3" fill="#dc2626"/>
+<text x="816" y="312" font-size="13" font-weight="700" fill="#0f172a">搜索 / 历史 / 反馈</text>
+<text x="816" y="334" font-size="11" fill="#475569">文档关键词搜索</text>
+<text x="816" y="352" font-size="11" fill="#475569">历史筛选 / 反馈洞察</text>
+<rect x="978" y="286" width="172" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="978" y="286" width="6" height="104" rx="3" fill="#0891b2"/>
+<text x="998" y="312" font-size="13" font-weight="700" fill="#0f172a">工单与通知</text>
+<text x="998" y="334" font-size="11" fill="#475569">自动建单 / 合并</text>
+<text x="998" y="352" font-size="11" fill="#475569">回复 / 关闭 / 取消</text>
+<rect x="1160" y="286" width="172" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="1160" y="286" width="6" height="104" rx="3" fill="#4f46e5"/>
+<text x="1180" y="312" font-size="13" font-weight="700" fill="#0f172a">首页聚合</text>
+<text x="1180" y="334" font-size="11" fill="#475569">工作台统计</text>
+<text x="1180" y="352" font-size="11" fill="#475569">最近问答 / 工单动态</text>
+<text x="48" y="440" font-size="12" font-weight="700" fill="#94a3b8">核心链路</text>
+<rect x="48" y="452" width="860" height="214" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="68" y="480" font-size="15" font-weight="700" fill="#0f172a">RAG 混合检索与生成（app/rag）</text>
+<rect x="68" y="494" width="192" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="68" y="494" width="6" height="150" rx="3" fill="#2563eb"/>
+<text x="88" y="520" font-size="13" font-weight="700" fill="#0f172a">① 切片与向量化</text>
+<text x="88" y="542" font-size="11" fill="#475569">章节感知 chunk</text>
+<text x="88" y="560" font-size="11" fill="#475569">BGE-M3 / 离线 Hash</text>
+<text x="88" y="578" font-size="11" fill="#475569">dense + sparse</text>
+<line x1="261" y1="569" x2="279" y2="569" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="280" y="494" width="192" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="280" y="494" width="6" height="150" rx="3" fill="#0d9488"/>
+<text x="300" y="520" font-size="13" font-weight="700" fill="#0f172a">② 双路召回</text>
+<text x="300" y="542" font-size="11" fill="#475569">Qdrant dense 余弦</text>
+<text x="300" y="560" font-size="11" fill="#475569">Qdrant sparse 词项</text>
+<text x="300" y="578" font-size="11" fill="#475569">kb_id / active 过滤</text>
+<line x1="473" y1="569" x2="491" y2="569" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="492" y="494" width="192" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="492" y="494" width="6" height="150" rx="3" fill="#7c3aed"/>
+<text x="512" y="520" font-size="13" font-weight="700" fill="#0f172a">③ 融合与重排</text>
+<text x="512" y="542" font-size="11" fill="#475569">RRF 融合</text>
+<text x="512" y="560" font-size="11" fill="#475569">词项 / 可选 reranker</text>
+<text x="512" y="578" font-size="11" fill="#475569">MySQL 权限二次校验</text>
+<line x1="685" y1="569" x2="703" y2="569" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="704" y="494" width="192" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="704" y="494" width="6" height="150" rx="3" fill="#d97706"/>
+<text x="724" y="520" font-size="13" font-weight="700" fill="#0f172a">④ 生成与兜底</text>
+<text x="724" y="542" font-size="11" fill="#475569">LLM 流式 + [n] 引用</text>
+<text x="724" y="560" font-size="11" fill="#475569">抽取式回退 / 拒答</text>
+<text x="724" y="578" font-size="11" fill="#475569">弱证据阈值 + 自动建单</text>
+<rect x="932" y="452" width="460" height="214" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="952" y="480" font-size="15" font-weight="700" fill="#0f172a">Celery Worker · 文档流水线</text>
+<rect x="952" y="496" width="98" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="952" y="496" width="6" height="96" rx="3" fill="#0f766e"/>
+<text x="972" y="522" font-size="13" font-weight="700" fill="#0f172a">解析</text>
+<text x="972" y="544" font-size="10" fill="#475569">MD / DOCX</text>
+<text x="972" y="562" font-size="10" fill="#475569">PDF ≤ 300 页</text>
+<line x1="1051" y1="544" x2="1063" y2="544" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1064" y="496" width="98" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="1064" y="496" width="6" height="96" rx="3" fill="#0f766e"/>
+<text x="1084" y="522" font-size="13" font-weight="700" fill="#0f172a">切片</text>
+<text x="1084" y="544" font-size="10" fill="#475569">size=600</text>
+<text x="1084" y="562" font-size="10" fill="#475569">overlap=80</text>
+<line x1="1163" y1="544" x2="1175" y2="544" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1176" y="496" width="98" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="1176" y="496" width="6" height="96" rx="3" fill="#0f766e"/>
+<text x="1196" y="522" font-size="13" font-weight="700" fill="#0f172a">向量化</text>
+<text x="1196" y="544" font-size="10" fill="#475569">Embedding</text>
+<text x="1196" y="562" font-size="10" fill="#475569">batch=16</text>
+<line x1="1275" y1="544" x2="1287" y2="544" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1288" y="496" width="98" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="1288" y="496" width="6" height="96" rx="3" fill="#0f766e"/>
+<text x="1308" y="522" font-size="13" font-weight="700" fill="#0f172a">写入</text>
+<text x="1308" y="544" font-size="10" fill="#475569">Qdrant upsert</text>
+<text x="1308" y="562" font-size="10" fill="#475569">幂等 point ID</text>
+<text x="952" y="616" font-size="11" fill="#64748b">成功：事务切换章节/切片并清理旧向量；失败：回滚并保留旧版本</text>
+<text x="952" y="636" font-size="11" fill="#64748b">替换 / 重建索引失败不破坏线上可检索版本</text>
+<text x="48" y="696" font-size="12" font-weight="700" fill="#94a3b8">数据与基础设施</text>
+<rect x="48" y="708" width="250" height="154" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="48" y="708" width="6" height="154" rx="3" fill="#2563eb"/>
+<text x="68" y="734" font-size="15" font-weight="700" fill="#0f172a">MySQL 8</text>
+<text x="68" y="756" font-size="12" fill="#475569">事实源 · 20 张表 · 0 物理外键</text>
+<text x="68" y="774" font-size="12" fill="#475569">users / kb / documents / chunks</text>
+<text x="68" y="792" font-size="12" fill="#475569">qa_runs / citation_snapshots</text>
+<text x="68" y="810" font-size="12" fill="#475569">tickets / feedbacks / audit_logs</text>
+<rect x="320" y="708" width="250" height="154" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="320" y="708" width="6" height="154" rx="3" fill="#dc2626"/>
+<text x="340" y="734" font-size="15" font-weight="700" fill="#0f172a">Redis 7</text>
+<text x="340" y="756" font-size="12" fill="#475569">refresh 会话 / 撤销名单</text>
+<text x="340" y="774" font-size="12" fill="#475569">图形验证码 / 登录限流</text>
+<text x="340" y="792" font-size="12" fill="#475569">Celery broker / result</text>
+<text x="340" y="810" font-size="12" fill="#475569">缓存与短期状态</text>
+<rect x="592" y="708" width="250" height="154" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="592" y="708" width="6" height="154" rx="3" fill="#7c3aed"/>
+<text x="612" y="734" font-size="15" font-weight="700" fill="#0f172a">Qdrant 1.12</text>
+<text x="612" y="756" font-size="12" fill="#475569">集合 zhihang_chunks</text>
+<text x="612" y="774" font-size="12" fill="#475569">dense 1024 + sparse</text>
+<text x="612" y="792" font-size="12" fill="#475569">payload: kb_id / document_id</text>
+<text x="612" y="810" font-size="12" fill="#475569">active / embedding_provider</text>
+<rect x="864" y="708" width="250" height="154" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="864" y="708" width="6" height="154" rx="3" fill="#0d9488"/>
+<text x="884" y="734" font-size="15" font-weight="700" fill="#0f172a">本地文件卷</text>
+<text x="884" y="756" font-size="12" fill="#475569">原始文档持久化</text>
+<text x="884" y="774" font-size="12" fill="#475569">MD / DOCX</text>
+<text x="884" y="792" font-size="12" fill="#475569">替换失败保留旧文件</text>
+<text x="884" y="810" font-size="12" fill="#475569">删除文档同步清理</text>
+<rect x="1136" y="708" width="256" height="154" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="1136" y="708" width="6" height="154" rx="3" fill="#d97706"/>
+<text x="1156" y="734" font-size="15" font-weight="700" fill="#0f172a">可观测与部署</text>
+<text x="1156" y="756" font-size="12" fill="#475569">Docker Compose 6 服务</text>
+<text x="1156" y="774" font-size="12" fill="#475569">Nginx / 健康检查</text>
+<text x="1156" y="792" font-size="12" fill="#475569">structlog JSON 日志</text>
+<text x="1156" y="810" font-size="12" fill="#475569">GitHub Actions CI</text>
+<line x1="112" y1="202" x2="112" y2="242" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="360" y1="202" x2="360" y2="242" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="668" y1="202" x2="668" y2="242" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="476" y1="412" x2="476" y2="450" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1100" y1="412" x2="1100" y2="450" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="248" y1="668" x2="248" y2="706" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="460" y1="668" x2="460" y2="706" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="700" y1="668" x2="700" y2="706" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1000" y1="668" x2="1000" y2="706" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="908" font-size="12" fill="#64748b">说明：Qdrant 是可重建的派生索引，MySQL 为事实源；所有向量检索结果均回查 MySQL 做二次权限校验。</text>
+</svg>

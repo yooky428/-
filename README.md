@@ -1,182 +1,218 @@
-# 企业知识库工单助手 · 项目资料
+# 知航 · 企业知识库工单助手
 
-本目录集中存放「企业知识库工单助手」的需求文档与可交互原型，方便后续查看、演示和继续迭代。
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions%20ready-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
+![Qdrant](https://img.shields.io/badge/Qdrant-1.12-DC244C)
+![Docker](https://img.shields.io/badge/Docker%20Compose-ready-2496ED?logo=docker&logoColor=white)
 
-## 目录结构
+> 面向企业内部的知识库问答与工单协同系统：把散落在 PDF / DOCX / Markdown 中的制度与手册，变成**有引用、可追溯、可转人工**的问答与工单闭环。
+
+项目采用 **Python 3.12 + FastAPI + SQLAlchemy 2 + MySQL 8 + Redis 7 + Qdrant 1.12 + Celery 5 + Vue 3 + TypeScript + Nginx + Docker Compose**，包含完整的需求/设计文档、真实混合检索 RAG 链路、前端页面、CI 与演示数据。
+
+![首页工作台（Dashboard）](docs/assets/dashboard-home-full.png)
+
+## 目录
+
+- [亮点](#亮点)
+- [系统架构](#系统架构)
+- [核心功能](#核心功能)
+- [RAG 链路](#rag-链路)
+- [技术栈](#技术栈)
+- [仓库结构](#仓库结构)
+- [快速开始](#快速开始)
+- [演示身份](#演示身份)
+- [数据字典](#数据字典)
+- [界面截图](#界面截图)
+- [示例日报](#示例日报)
+- [测试与 CI](#测试与-ci)
+- [文档导航](#文档导航)
+- [说明与外部依赖](#说明与外部依赖)
+
+## 亮点
+
+- **真实混合检索 RAG**：Qdrant `dense + sparse` 双路召回、RRF 融合、词项/可选 cross-encoder 重排、MySQL 二次权限校验、置信度阈值与拒答。
+- **可追溯引用**：`citation_snapshots` 固化回答当时的文档版本、章节、页码与片段；文档更新后旧回答仍可追溯。
+- **知识库级权限隔离**：RBAC（普通用户 / 知识库管理员 / 客服 / 全局管理员）+ 知识库成员关系；检索过滤与 MySQL 二次校验双保险。
+- **完整业务闭环**：提问 → 有据回答/拒答 → 自动建单/合并 → 客服回复/关单 → 通知 → 反馈洞察。
+- **文档异步流水线**：Celery 解析 MD/DOCX/PDF，章节感知切片，写入 Qdrant；替换/重建失败回滚保留旧版本，成功后清理旧向量与旧文件。
+- **流式体验**：SSE 逐 token 输出、停止生成、重新生成、追问上下文、引用侧栏与全局搜索（`Ctrl/Cmd + K`）。
+- **工程化**：统一响应/错误/分页、Request-ID、structlog、Alembic、Docker Compose、Nginx、GitHub Actions CI、单元 + 集成测试。
+
+## 系统架构
+
+![系统架构图](docs/assets/architecture.svg)
+
+- **访问层**：Vue 3 SPA 通过 Nginx 托管，`/api` 反向代理到 FastAPI，SSE 关闭缓冲并支持后端容器重建后的动态 upstream 解析。
+- **应用层**：12 个 FastAPI 业务模块（认证、账号、知识库、文档、问答、搜索、工单、通知、历史、反馈、首页等），统一 JWT 鉴权与权限依赖。
+- **RAG 层**：切片/Embedding 适配 → Qdrant 双路召回 → RRF 融合与重排 → MySQL 权限二次校验 → LLM 流式生成或抽取式回退。
+- **异步层**：Celery Worker 消费 `documents` 队列，执行解析、切片、向量化与索引写入，失败回滚并保留旧版本。
+- **数据层**：MySQL 8 为事实源（20 张表、无物理外键）；Redis 承载会话/验证码/限流/消息队列；Qdrant 为可重建派生索引；本地 Volume 保存原始文件。
+
+更详细的检索与生成说明见 [`docs/rag-architecture.md`](docs/rag-architecture.md)。
+
+## 核心功能
+
+| 模块 | 能力 |
+|---|---|
+| 认证与账号 | 邮箱/手机号 + 密码 + 图形验证码登录、JWT + refresh Cookie、记住登录、头像、修改密码、账号禁用与 `token_version` 全端失效、登录限流 |
+| 知识库与成员 | 知识库创建/编辑、成员与管理员管理、删除进回收站（30 天）、恢复；知识库级权限隔离 |
+| 文档管理 | 拖拽/多选上传、MD/DOCX/PDF 解析、状态轮询、失败重试、替换、重新索引、删除、负责人/来源/版本、下载 |
+| 文档流水线 | 章节解析、章节感知切片、Embedding、Qdrant 写入、幂等 point ID、失败回滚保留旧版本、删除清理向量 |
+| 智能问答 | SSE 流式回答、停止生成、重新生成、多会话管理、追问上下文、引用快照、相关问推荐、查询文档片段 |
+| 文档搜索 | 按标题/章节/正文关键词搜索，严格按知识库权限过滤 |
+| 工单协同 | 拒答自动建单、24 小时内相似问题合并、客服回复/关闭、用户取消、内部备注、时间线、通知中心 |
+| 历史与反馈 | 按时间/关键词筛选历史问答、查看引用与反馈、点赞/点踩/撤销、反馈洞察 |
+| 首页工作台 | 待处理/已回复工单、文档就绪率、回答好评率、最近问答、工单动态、知识库范围、快捷提问 |
+| 前端体验 | 响应式布局、深色模式、全局搜索、空状态/加载状态、焦点陷阱与键盘可操作性 |
+
+## RAG 链路
 
 ```text
-project1/
-├── README.md                                      # 本文件：项目总览与快速入口
-├── start-preview.sh                               # 一键启动原型预览
-├── server.py                                      # 本地预览服务（禁用缓存）
-├── backend/                                       # FastAPI + Celery 后端工程
-├── frontend/                                      # Vue 3 + TypeScript 前端工程
-├── database/                                      # MySQL 建表脚本
-├── deploy/                                        # Docker Compose、Nginx 与部署配置
-├── docs/                                          # RAG 架构说明与演示脚本
-├── .github/workflows/ci.yml                       # GitHub Actions 持续集成
-├── requirements/
-│   ├── enterprise-kb-ticket-assistant-prd.md      # 正式需求文档（PRD v2.0）
-│   ├── 01-requirements-module-design.md           # 第一阶段：需求与功能模块梳理（已评审）
-│   ├── 02-user-flows-functional-spec.md           # 第二阶段：用户流程与功能规格（实施中）
-│   ├── 03-technical-selection-and-architecture.md # 第三阶段：技术选型与整体架构（已评审）
-│   ├── 04-detailed-design.md                      # 第四阶段：数据/API/流水线/迁移详细设计（已评审）
-│   ├── 05-database-design.md                      # 数据库设计 v0.4（已同步实现）
-│   ├── 06-api-design.md                           # API 接口设计 v0.4（已同步实现）
-│   └── 07-design-review.md                        # 设计成果整体评审 v1.2（已收尾）
-└── prototype/
-    ├── index.html
-    ├── styles.css
-    ├── app.js
-    ├── data.js
-    └── README.md                                  # 原型说明与演示路径
+文档上传 → Celery 解析章节 → 章节感知切片（600 字 / 80 重叠）
+        → Embedding 适配（BGE-M3 dense+sparse 或离线确定性 Hash）
+        → Qdrant 写入（kb_id / document_id / section_id / active / embedding_provider）
+用户提问 → Embedding → Qdrant dense + sparse 双路召回（知识库过滤）
+        → RRF 融合 → 词项重排（可选 bge-reranker）→ MySQL 二次权限校验
+        → 置信度判断 → LLM 流式生成（OpenAI-compatible）或引用抽取式回答
+        → 拒答/转人工（无证据）→ 落库 QARun + CitationSnapshot
+```
+
+- **降级策略**：未配置本地 BGE-M3 权重时自动使用确定性哈希向量；未配置 `LLM_BASE_URL / LLM_MODEL` 时使用引用片段抽取式回答；Qdrant 不可用时回退 MySQL 关键词检索。
+- **幂等与一致性**：point ID 由 `document_id + version + chunk_index + content_hash` 确定性生成；替换/重建在事务内切换章节与切片，失败清理新向量并保留旧版本。
+- **可观测**：`QARun.answer_payload_json` 记录引擎、置信度与召回来源（dense/sparse/keyword/rerank）。
+
+## 技术栈
+
+| 层 | 技术 |
+|---|---|
+| 后端 | Python 3.12、FastAPI、Pydantic v2、SQLAlchemy 2、Alembic、PyJWT、Argon2id、httpx、structlog |
+| 任务与检索 | Celery 5、Redis 7、Qdrant 1.12、FlagEmbedding（BGE-M3，可选）、PyTorch CPU、PaddleOCR（可选） |
+| 数据库 | MySQL 8.0（20 张表、`BIGINT AUTO_INCREMENT`、无物理外键、UTC DATETIME） |
+| 前端 | Vue 3.5、TypeScript、Vite 7、Pinia、Vue Router、Fetch SSE、Vitest |
+| 部署 | Docker Compose（mysql / redis / qdrant / api / worker / frontend）、Nginx 1.27 |
+| 质量 | pytest（56 单元 + 2 集成）、Ruff、ESLint、vue-tsc、GitHub Actions |
+
+## 仓库结构
+
+```text
+.
+├── README.md
+├── backend/                      # FastAPI + Celery 后端
+│   ├── app/
+│   │   ├── api/                  # 依赖、路由聚合、健康检查
+│   │   ├── core/                 # 配置、安全、权限、日志、响应、Redis
+│   │   ├── db/                   # Base、Session
+│   │   ├── models/               # 20 张表 SQLAlchemy 模型
+│   │   ├── modules/              # auth/accounts/knowledge/documents/qa/search/tickets 等
+│   │   ├── rag/                  # 切片、Embedding、Qdrant、融合检索、重排、LLM
+│   │   ├── scripts/              # seed / reindex_documents
+│   │   └── workers/              # Celery 入口与文档任务
+│   ├── alembic/                  # 0001–0004 迁移
+│   ├── tests/                    # 单元测试 + 真实依赖集成测试
+│   ├── Dockerfile
+│   └── Dockerfile.worker
+├── frontend/                     # Vue 3 + TypeScript 前端
+│   ├── src/                      # 页面、组件、API、Store、样式
+│   ├── tests/                    # Vitest 测试
+│   └── Dockerfile
+├── database/
+│   ├── schema.sql                # MySQL 8 建表脚本（20 张表）
+│   └── README.md
+├── deploy/
+│   ├── docker-compose.yml
+│   ├── nginx/nginx.conf
+│   ├── .env.example
+│   └── README.md
+├── docs/
+│   ├── assets/                   # 架构图（architecture.svg）与 dashboard 截图
+│   ├── data-dictionary.md        # 数据字典
+│   ├── rag-architecture.md       # RAG 架构说明
+│   ├── demo-script.md            # 演示脚本
+│   └── sample-daily-report.md    # 项目研发日报示例
+├── requirements/                 # PRD、设计阶段 01–07 文档
+├── prototype/                    # 纯前端交互原型
+└── .github/workflows/ci.yml      # GitHub Actions CI
 ```
 
 ## 快速开始
 
-### 1. 查看需求文档
-
-直接打开：
-
-- [需求文档（PRD）](requirements/enterprise-kb-ticket-assistant-prd.md)（v2.0）
-- [第一阶段：需求与功能模块梳理](requirements/01-requirements-module-design.md)（已评审）
-- [第二阶段：用户流程与功能规格](requirements/02-user-flows-functional-spec.md)（实施中）
-- [第三阶段：技术选型与整体架构](requirements/03-technical-selection-and-architecture.md)（已评审）
-- [第四阶段：详细设计](requirements/04-detailed-design.md)（已评审，实施中）
-- [数据库设计](requirements/05-database-design.md)（v0.4，已同步实现）
-- [API 接口设计](requirements/06-api-design.md)（v0.4，已同步实现）
-- [设计成果整体评审](requirements/07-design-review.md)（v1.2，已收尾）
-- [建表脚本](database/schema.sql)
-
-或在终端查看：
+### Docker Compose 一键启动
 
 ```bash
-cd project1
-less requirements/enterprise-kb-ticket-assistant-prd.md
-```
-
-### 2. 查看交互原型
-
-方式一：直接双击 `prototype/index.html`。
-
-方式二：使用一键脚本启动本地预览：
-
-```bash
-cd project1
-./start-preview.sh
-```
-
-然后访问 **http://localhost:8080**（该端口保留给原型预览）。若 8080 被占用，可指定端口：
-
-```bash
-./start-preview.sh 8081
-```
-
-> 预览服务已禁用缓存。如果浏览器仍显示旧版本，请按 `Ctrl+Shift+R`（macOS 为 `Cmd+Shift+R`）强制刷新，或打开 `http://localhost:8080/?v=20261201-1`。
-
-> 打开后默认展示**全屏介绍页**，点击“进入登录”进入账号选择页；登录后进入**首页工作台**。也可以直接用 `?stage=form` 跳过介绍页。
-
-> 原型是纯前端页面。历史记录、多会话与个性化偏好保存在浏览器本地，刷新后保留；其他演示数据刷新后会重置，点击“重置演示数据”会恢复种子数据（会话与历史恢复为初始状态，偏好保留）。
-
-原型详细说明见 [prototype/README.md](prototype/README.md)。
-
-### 3. 生产前端与后端工程
-
-```bash
-cd project1/deploy
-docker compose up -d --build api worker frontend
+cd deploy
+cp .env.example .env
+# 修改 .env 中的 MySQL 密码、JWT_SECRET_KEY、LLM 网关等配置
+docker compose up -d --build
 docker compose exec api alembic upgrade head
 docker compose exec api python -m app.scripts.seed
 docker compose exec api python -m app.scripts.reindex_documents
 ```
 
-> `reindex_documents` 会为演示文档生成切片并写入 Qdrant；首次启动或修改 Embedding 方案后需执行一次。
+启动后访问：
 
-- 生产前端入口（Nginx 托管 SPA + 代理 API/SSE）：**http://localhost:8081**
-- 后端 API / 文档：**http://localhost:8000** / **http://localhost:8000/docs**
-- 前端本地开发：`cd frontend && npm install && npm run dev`（Vite 代理 `/api` 到 8000）
+| 服务 | 地址 |
+|---|---|
+| 前端入口（Nginx） | <http://localhost:8081> |
+| API 文档（OpenAPI） | <http://localhost:8000/docs> |
+| 就绪检查 | <http://localhost:8000/api/v1/health> |
+| MySQL | `localhost:3307` |
+| Redis | `localhost:6379` |
+| Qdrant | <http://localhost:6333> |
 
-> 初始管理员：`admin@zhihang.local` 或手机号 `13800138000` / `Admin@123456`（仅演示环境，可用 `SEED_ADMIN_EMAIL`、`SEED_ADMIN_PHONE`、`SEED_ADMIN_PASSWORD` 覆盖，登录后请修改密码）。注意：登录需填写页面上的图形验证码。
+> `reindex_documents` 会为演示文档生成切片并写入 Qdrant；首次启动或切换 Embedding 方案后需执行一次。
 
-详细说明见 [frontend/README.md](frontend/README.md)、[backend/README.md](backend/README.md) 与 [deploy/README.md](deploy/README.md)。
+### 本地开发
 
-> 当前进度：后端已实现统一响应、邮箱/手机号 + 图形验证码登录、JWT + refresh Cookie、记住登录、头像与改密、账号/角色、知识库/成员、文档上传与处理流水线、**真实混合检索 RAG 问答/SSE**、搜索、工单/通知、历史、反馈、首页聚合等主要 API；前端已实现对应的主要页面、全局搜索与只读文档浏览。
->
-> RAG 链路已落地章节切片、Embedding 适配层（BGE-M3 / 确定性哈希向量）、Qdrant dense + sparse 双路召回、RRF 融合、词项/可选 cross-encoder 重排、权限二次校验、OpenAI-compatible 流式生成与证据不足拒答。未配置本地 BGE-M3 权重时默认降级为离线哈希向量；未配置 `LLM_BASE_URL` / `LLM_MODEL` 时使用基于引用片段的抽取式回答。配置方式与演示路径见 [docs/rag-architecture.md](docs/rag-architecture.md) 与 [docs/demo-script.md](docs/demo-script.md)。
+```bash
+# 后端
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+uvicorn app.main:app --reload --port 8000
+
+# 前端
+cd frontend
+npm ci
+npm run dev
+```
 
 ## 演示身份
 
-| 身份 | 角色 | 可访问知识库 |
-|---|---|---|
-| 林晓 | 普通用户 | 产品使用手册 |
-| 李雷 | 普通用户 | 运维故障库 |
-| 陈老师 | 知识库管理员 | 全部 |
-| 王客服 | 客服人员 | 全部 |
-| 赵敏 | 管理员兼客服 | 全部 |
-| 周老师 | 全局管理员 | 全部 |
+| 账号 | 密码 | 角色 | 可访问知识库 |
+|---|---|---|---|
+| `admin@zhihang.local` / `13800138000` | `Admin@123456` | 全局管理员 | 全部 |
+| `agent@zhihang.local` | `Agent@123456` | 客服人员 | 全部 |
+| `user@zhihang.local` | `User@123456` | 普通用户 | 产品/客服等授权知识库 |
 
-登录页直接选择身份即可，无需真实密码。登录后可在右上角头像菜单中切换身份。
+登录需输入页面上的图形验证码；演示账号可通过 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` 等环境变量覆盖，生产环境务必修改。
 
-## 快速直达
+## 数据字典
 
-启动预览后，可使用 URL 参数直接进入指定身份/页面：
+- 完整数据字典：[`docs/data-dictionary.md`](docs/data-dictionary.md)
+- 建表脚本：[`database/schema.sql`](database/schema.sql)
+- 包含 20 张表的字段、类型、约束、说明、索引、逻辑关联、ER 图与状态值字典，与 SQLAlchemy 模型和 Alembic 迁移保持一致。
 
-- `http://localhost:8080/?stage=form`：直接进入登录页（跳过全屏介绍页）
-- `http://localhost:8080/?as=u1`：林晓 · 首页（可从首页或侧边栏进入问答）
-- `http://localhost:8080/?as=u3&view=docs`：陈老师 · 文档管理
-- `http://localhost:8080/?as=u4&view=tickets`：王客服 · 工单中心
-- `http://localhost:8080/?as=u4&view=feedback`：王客服 · 反馈洞察
-- `http://localhost:8080/?as=u6`：周老师 · 全局管理员工作台
-- `http://localhost:8080/?as=u6&view=accounts`：周老师 · 账号与角色
+## 界面截图
 
-## 推荐演示路径
+### 首页工作台（Dashboard）
 
-1. 林晓登录进入首页 → 在首页直接提问“测试环境部署失败，服务起不来怎么办？” → 有据回答 + 引用 + 检索过程；可复制回答、查看相关问，再问“那生产环境呢？”体验追问上下文。
-2. 继续问“VPN 连不上怎么排查？” → 无运维库权限 → 拒答 + 自动建单。
-3. 问“部署失败了怎么办？” → 一次澄清；选择“测试环境，v2.3”后继续回答。
-4. 切换为王客服 → 工单中心 → 回复并关闭工单；用户也可以在自己的工单中取消工单。
-5. 切换为陈老师 → 文档管理 → 模拟上传 / 重试失败文档 / 替换《产品部署手册》。
-6. 切回林晓 → 旧回答引用显示“已更新”，点击查看旧版快照。
-7. 对回答点踩并选择原因；再次点击同一按钮可取消或切换评价 → 切换王客服 → 反馈洞察查看。
-8. 进入“历史记录” → 用日期范围或关键词搜索 → 点击查看当时的回答、引用与反馈。
-9. 在问答页打开“会话”菜单 → 新建/切换/置顶/重命名/删除会话，每个会话独立保存消息与追问上下文。
-10. 切换陈老师 → 文档管理 → 拖拽或多选文件上传 → 观察上传队列与进度 → 打开文档详情“用文档提问”。
-11. 首页右上角“个性化” → 切换浅色/深色/跟随系统、更换背景色调与主题色、开启减少动效、设置登录后默认页面；刷新后设置仍保留。
-12. 切换全局管理员周老师 → 查看独立全局工作台、账号与角色、全库文档与只读工单；知识库支持删除进回收站并在 30 天内恢复。
-13. 当前 `prototype/` 原型 v2.0-preview 的账号管理、回收站、筛选等为 UI/演示数据；生产工程已实现真实文档解析、混合检索与问答，生产演示路径见 [docs/demo-script.md](docs/demo-script.md)。
+![Dashboard 全页](docs/assets/dashboard-home-full.png)
 
-## 项目范围
+### 首屏视图
 
-当前原型为 v2.0-preview 演示级闭环（UI 迭代中），覆盖：
+![Dashboard 首屏](docs/assets/dashboard-home.png)
 
-- 全屏介绍页：点击“进入登录”进入角色选择，可返回介绍页
-- 首页工作台：角色化问候与快捷提问、工单动态、最近问答、文档健康、知识范围、最近反馈；回答完成后可一键返回首页
-- 个性化设置：浅色 / 深色 / 跟随系统、4 种背景色调、4 种主题色、减少动效、默认进入页面、导出问答历史、恢复默认设置；偏好保存在浏览器本地
-- 深色模式：工作台、问答、工单、文档、历史、反馈、登录、弹窗与抽屉全量适配，支持跟随系统实时切换
-- 全局管理员（v2.0-preview）：独立全局工作台、账号与角色、全库知识库/文档管理、全部工单只读、全部历史/反馈查看
-- 知识库回收站：删除需输入名称确认，保留 30 天；全局管理员与原知识库管理员可恢复；超期自动永久删除
-- 筛选补齐：工单来源/创建人；反馈时间/回答类型/原因；客服只读文档浏览；文档负责人转交；跳过澄清
-- 多会话：问答页“会话”菜单新建/切换/置顶/重命名/删除会话，独立保存消息、标题与追问上下文；会话保存在浏览器本地，刷新后恢复
-- 登录、角色切换、知识库级权限隔离
-- 全局搜索：Cmd/Ctrl+K，问答案 / 搜文档双模式，↑↓ 键盘选择、Enter 打开，结果可查看原文或直接提问
-- 跨知识库检索、章节级引用、引用侧栏
-- 有据回答、弱证据提示、范围外拒答、一次澄清
-- 流式回答：停止生成、重新生成；内联来源与右侧引用侧栏（版本 / 最后更新 / 负责人）
-- 轻量追问上下文：短追问自动参考上一问，可一键关闭
-- 回答结构化：有序/无序列表、复制回答、引用定位、相关问推荐
-- 高频问题推荐：按可访问知识库过滤，只展示可回答的常见问题
-- 无证据自动建单、24 小时相似问题合并
-- 工单状态：待处理 / 已回复 / 已关闭 / 已取消；最近更新排序、状态时间线、预计回复、附件、消息流、站内未读、最后消息摘要、客服回复/关闭、用户取消自己的工单
-- 客服工作台：内部备注、快捷回复、客户上下文、相关历史工单、知识库筛选、通知中心
-- 文档管理：拖拽/多选上传、目标知识库选择、上传队列与进度/重试、负责人、解析状态、哈希去重、失败重试、替换、删除、重新索引、文档详情与“用文档提问”、移动端卡片
-- 反馈洞察：桌面表格与移动端卡片
-- 弹窗/抽屉焦点陷阱、Esc 关闭、键盘可操作
-- 知识库创建、成员管理、删除与回收站
-- 点赞/点踩、反馈原因、再次点击取消或切换评价、反馈洞察
-- 问答历史：按时间/问题内容筛选；时间快捷筛选、再次提问、复制回答、删除/清空，移动端卡片列表
-- 缓存命中提示、检索过程、响应式布局
+> 截图来自本地运行的演示环境（管理员工号登录后的 `/home` 工作台）。
 
-## 质量与验证
+## 示例日报
+
+- [`docs/sample-daily-report.md`](docs/sample-daily-report.md)：基于演示环境真实数据整理的项目研发日报示例，包含工作台指标、当日完成、验证记录、风险与明日计划，可与 dashboard 截图对照查看。
+- 演示脚本与面试讲解要点见 [`docs/demo-script.md`](docs/demo-script.md)。
+
+## 测试与 CI
 
 ```bash
 # 后端单元测试与静态检查
@@ -186,16 +222,38 @@ cd backend
 .venv/bin/python -m ruff format --check app tests
 
 # 前端
-cd ../frontend
+cd frontend
 npm test && npm run typecheck && npm run lint && npm run build
 ```
 
-- 后端默认运行 56 项单元测试；设置 `RUN_INTEGRATION=1` 后额外运行连接真实 MySQL/Redis/Qdrant 的集成冒烟测试（登录 → 搜索 → SSE 混合检索问答 → 验证 Qdrant 召回来源）。
+- 默认运行 **72 项单元测试**（后端 56 项 + 前端 16 项），以及可选的 **2 项真实依赖集成测试**（`RUN_INTEGRATION=1`，连接 MySQL/Redis/Qdrant 验证登录 → 搜索 → SSE 混合检索问答 → 校验 Qdrant 召回来源）。
+- 集成测试运行前需完成迁移、seed 与 `reindex_documents`。
 - `.github/workflows/ci.yml` 在 GitHub Actions 中启动 MySQL 8 / Redis 7 / Qdrant 1.12 服务，执行迁移、seed、索引重建、全部测试与前端检查。
-- RAG 架构说明见 [docs/rag-architecture.md](docs/rag-architecture.md)，演示脚本见 [docs/demo-script.md](docs/demo-script.md)。
 
-## 说明
+## 文档导航
 
-- `prototype/` 目录为纯前端交互原型，其中的问答、检索命中、解析进度为前端模拟；生产工程（`backend/` + `frontend/`）使用真实数据库、Celery 流水线与 Qdrant 混合检索。
-- 原型说明：文件上传只读取文件名/大小并模拟解析，不上传文件内容；工单附件仅记录文件名。
-- 需求文档只描述需求与验收，不包含具体服务端实现。
+| 文档 | 说明 |
+|---|---|
+| [`docs/rag-architecture.md`](docs/rag-architecture.md) | RAG 架构、召回/重排/生成流程、配置项与降级策略 |
+| [`docs/data-dictionary.md`](docs/data-dictionary.md) | 数据字典（20 张表） |
+| [`docs/demo-script.md`](docs/demo-script.md) | 3 分钟演示脚本与讲解要点 |
+| [`docs/sample-daily-report.md`](docs/sample-daily-report.md) | 示例日报 |
+| [`requirements/`](requirements) | PRD 与设计阶段 01–07 文档 |
+| [`deploy/README.md`](deploy/README.md) | 部署、端口、运维说明 |
+| [`backend/README.md`](backend/README.md) | 后端结构、RAG 配置与集成测试 |
+| [`prototype/README.md`](prototype/README.md) | 纯前端交互原型说明 |
+
+## 说明与外部依赖
+
+- **模型权重与 LLM 网关**：仓库不内置 BGE-M3/PaddleOCR 权重与内部 LLM 网关密钥。默认 `EMBEDDING_PROVIDER=auto` 在未配置本地权重时使用离线确定性哈希向量；设置 `EMBEDDING_MODEL_PATH` 或 `EMBEDDING_PROVIDER=bge_m3` 后切换 BGE-M3 并重新执行索引重建。配置 `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` 后启用 OpenAI-compatible 流式生成；未配置时使用引用片段抽取式回答。
+- **原型说明**：`prototype/` 为需求阶段的纯前端交互原型（本地演示数据）；生产工程（`backend/` + `frontend/`）使用真实数据库、Celery 流水线与 Qdrant 混合检索。
+- **安全**：生产环境请修改默认密码、设置 `REFRESH_COOKIE_SECURE=true`（HTTPS）并妥善保管 `deploy/.env`（已加入 `.gitignore`）。
+
+## 推送至 GitHub
+
+本目录已初始化为 Git 仓库并包含完整提交历史，添加远程仓库后即可推送：
+
+```bash
+git remote add origin git@github.com:<your-account>/zhihang.git
+git push -u origin main
+```
